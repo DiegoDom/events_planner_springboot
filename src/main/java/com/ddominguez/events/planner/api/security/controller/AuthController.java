@@ -1,15 +1,12 @@
-package com.ddominguez.events.planner.api.controller;
+package com.ddominguez.events.planner.api.security.controller;
 
-import com.ddominguez.events.planner.api.domain.Role;
 import com.ddominguez.events.planner.api.domain.User;
-import com.ddominguez.events.planner.api.dto.JwtAuthResponseDto;
-import com.ddominguez.events.planner.api.dto.LoginDto;
-import com.ddominguez.events.planner.api.dto.RegisterDto;
 import com.ddominguez.events.planner.api.mapper.UserMapper;
-import com.ddominguez.events.planner.api.repository.RoleRepository;
 import com.ddominguez.events.planner.api.repository.UserRepository;
+import com.ddominguez.events.planner.api.security.dto.JwtAuthResponseDto;
+import com.ddominguez.events.planner.api.security.dto.LoginDto;
+import com.ddominguez.events.planner.api.security.dto.RegisterDto;
 import com.ddominguez.events.planner.api.security.jwt.JwtGenerator;
-import java.util.Collections;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -30,7 +27,6 @@ public class AuthController {
   private final AuthenticationManager authenticationManager;
   private final JwtGenerator jwtGenerator;
   private final UserRepository userRepository;
-  private final RoleRepository roleRepository;
   private final PasswordEncoder passwordEncoder;
   private final UserMapper userMapper;
 
@@ -58,13 +54,6 @@ public class AuthController {
 
     User user = userMapper.registerDtoToUser(registerDto);
     user.setPassword(passwordEncoder.encode(registerDto.getPassword()));
-
-    Role roles =
-        roleRepository
-            .findByName("ROLE_USER")
-            .orElseThrow(() -> new RuntimeException("Role for user not found"));
-
-    user.setRoles(Collections.singleton(roles));
 
     userRepository.save(user);
 

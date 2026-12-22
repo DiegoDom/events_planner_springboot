@@ -1,4 +1,4 @@
-package com.ddominguez.events.planner.api.security;
+package com.ddominguez.events.planner.api.security.config;
 
 import com.ddominguez.events.planner.api.security.jwt.JwtAuthEntryPoint;
 import com.ddominguez.events.planner.api.security.jwt.JwtAuthenticationFilter;

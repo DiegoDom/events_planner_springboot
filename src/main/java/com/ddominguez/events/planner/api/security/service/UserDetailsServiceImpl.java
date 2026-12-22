@@ -1,4 +1,4 @@
-package com.ddominguez.events.planner.api.service;
+package com.ddominguez.events.planner.api.security.service;
 
 import com.ddominguez.events.planner.api.domain.Role;
 import com.ddominguez.events.planner.api.domain.User;

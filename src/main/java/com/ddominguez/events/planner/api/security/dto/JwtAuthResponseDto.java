@@ -1,4 +1,4 @@
-package com.ddominguez.events.planner.api.dto;
+package com.ddominguez.events.planner.api.security.dto;
 
 import lombok.Data;
 

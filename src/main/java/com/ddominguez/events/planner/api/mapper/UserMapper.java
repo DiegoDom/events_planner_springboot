@@ -1,13 +1,45 @@
 package com.ddominguez.events.planner.api.mapper;
 
+import com.ddominguez.events.planner.api.domain.Role;
 import com.ddominguez.events.planner.api.domain.User;
-import com.ddominguez.events.planner.api.dto.RegisterDto;
+import com.ddominguez.events.planner.api.repository.RoleRepository;
+import com.ddominguez.events.planner.api.security.dto.RegisterDto;
+import java.util.Collections;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.Named;
+import org.springframework.beans.factory.annotation.Autowired;
 
 @Mapper(componentModel = "spring")
-public interface UserMapper {
+public abstract class UserMapper {
+
+  @Autowired protected RoleRepository roleRepository;
+
   @Mapping(target = "password", ignore = true)
   @Mapping(target = "id", ignore = true)
-  User registerDtoToUser(RegisterDto registerDto);
+  @Mapping(
+      target = "roles",
+      source = "registerDto.roles",
+      qualifiedByName = "mapRolesStringsToRoles")
+  public abstract User registerDtoToUser(RegisterDto registerDto);
+
+  @Named("mapRolesStringsToRoles")
+  public Set<Role> mapRolesStringsToRoles(Set<String> roles) {
+    if (roles == null || roles.isEmpty()) {
+      return roleRepository
+          .findByName("ROLE_USER")
+          .map(Collections::singleton)
+          .orElseThrow(() -> new RuntimeException("Default role not found"));
+    }
+
+    return roles.stream()
+        .map(
+            roleName ->
+                roleRepository
+                    .findByName(roleName)
+                    .orElseThrow(() -> new RuntimeException("Role not found: " + roleName)))
+        .collect(Collectors.toSet());
+  }
 }
