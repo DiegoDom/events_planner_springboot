@@ -12,6 +12,7 @@ import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -29,13 +30,15 @@ public class EventController {
   private final EventMapper eventMapper;
 
   @GetMapping
-  public List<EventResponseDto> findAll() {
+  @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_USER')")
+  public ResponseEntity<List<EventResponseDto>> findAll() {
     List<Event> events = eventService.findAll();
 
-    return eventMapper.toEventResponseDtoList(events);
+    return new ResponseEntity<>(eventMapper.toEventResponseDtoList(events), HttpStatus.OK);
   }
 
   @GetMapping("/{id}")
+  @PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_USER')")
   public ResponseEntity<EventResponseDto> findById(@PathVariable Long id) {
     Event event = eventService.findById(id);
     EventResponseDto responseDto = eventMapper.toResponseDto(event);
@@ -43,6 +46,7 @@ public class EventController {
   }
 
   @PostMapping
+  @PreAuthorize("hasRole('ROLE_ADMIN')")
   public ResponseEntity<EventResponseDto> create(
       @Valid @RequestBody EventRequestDto eventRequestDto) {
     Event event = eventMapper.toEntity(eventRequestDto);
@@ -52,6 +56,7 @@ public class EventController {
   }
 
   @PutMapping("/{id}")
+  @PreAuthorize("hasRole('ROLE_ADMIN')")
   public ResponseEntity<EventResponseDto> update(
       @PathVariable Long id, @Valid @RequestBody EventUpdateRequestDto eventUpdateRequestDto) {
     if (eventUpdateRequestDto.hasNoFields()) {
@@ -65,6 +70,7 @@ public class EventController {
   }
 
   @DeleteMapping("/{id}")
+  @PreAuthorize("hasRole('ROLE_ADMIN')")
   public ResponseEntity<Void> delete(@PathVariable Long id) {
     eventService.deleteById(id);
     return ResponseEntity.noContent().build();
