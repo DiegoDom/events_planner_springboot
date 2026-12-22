@@ -36,8 +36,11 @@ public class SecurityConfig {
             auth ->
                 auth.requestMatchers("/api/v1/auth/**", "/error")
                     .permitAll()
+                    .requestMatchers("/h2-console/**", "/error")
+                    .permitAll()
                     .anyRequest()
                     .authenticated())
+        .headers(headers -> headers.disable())
         .httpBasic(Customizer.withDefaults());
     http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
     return http.build();

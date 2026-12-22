@@ -1,8 +1,12 @@
 package com.ddominguez.events.planner.api.data;
 
+import com.ddominguez.events.planner.api.domain.Category;
 import com.ddominguez.events.planner.api.domain.Role;
+import com.ddominguez.events.planner.api.domain.Speaker;
 import com.ddominguez.events.planner.api.domain.User;
+import com.ddominguez.events.planner.api.repository.CategoryRepository;
 import com.ddominguez.events.planner.api.repository.RoleRepository;
+import com.ddominguez.events.planner.api.repository.SpeakerRepository;
 import com.ddominguez.events.planner.api.repository.UserRepository;
 import java.util.HashSet;
 import java.util.Set;
@@ -19,6 +23,8 @@ public class DataLoader implements CommandLineRunner {
   private final UserRepository userRepository;
   private final RoleRepository roleRepository;
   private final PasswordEncoder passwordEncoder;
+  private final CategoryRepository categoryRepository;
+  private final SpeakerRepository speakerRepository;
 
   @Override
   @Transactional
@@ -72,6 +78,42 @@ public class DataLoader implements CommandLineRunner {
 
       userRepository.save(user);
       System.out.println("Test User created successfully");
+    }
+
+    if (!categoryRepository.existsByName("IA")) {
+      categoryRepository.save(
+          new Category(null, "IA", "Artificial Intelligence and Machine Learning"));
+    }
+
+    if (!categoryRepository.existsByName("Leadership")) {
+      categoryRepository.save(
+          new Category(null, "Leadership", "Leadership in the new digital era"));
+    }
+
+    if (!categoryRepository.existsByName("Cloud")) {
+      categoryRepository.save(
+          new Category(null, "Cloud", "Cloud computing and serverless architecture"));
+    }
+
+    if (!speakerRepository.existsByEmail("john.doe@example.com")) {
+      Speaker john =
+          new Speaker(
+              null,
+              "John Doe",
+              "john.doe@example.com",
+              "Experienced software engineer and speaker.",
+              new HashSet<>());
+      speakerRepository.save(john);
+    }
+    if (!speakerRepository.existsByEmail("jane.smith@example.com")) {
+      Speaker jane =
+          new Speaker(
+              null,
+              "Jane Smith",
+              "jane.smith@example.com",
+              "Experienced CEO and speaker.",
+              new HashSet<>());
+      speakerRepository.save(jane);
     }
   }
 }

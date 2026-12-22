@@ -2,6 +2,7 @@ package com.ddominguez.events.planner.api.mapper;
 
 import com.ddominguez.events.planner.api.domain.Role;
 import com.ddominguez.events.planner.api.domain.User;
+import com.ddominguez.events.planner.api.exception.ResourceNotFoundException;
 import com.ddominguez.events.planner.api.repository.RoleRepository;
 import com.ddominguez.events.planner.api.security.dto.RegisterDto;
 import java.util.Collections;
@@ -31,7 +32,7 @@ public abstract class UserMapper {
       return roleRepository
           .findByName("ROLE_USER")
           .map(Collections::singleton)
-          .orElseThrow(() -> new RuntimeException("Default role not found"));
+          .orElseThrow(() -> new ResourceNotFoundException("Default role not found"));
     }
 
     return roles.stream()
@@ -39,7 +40,8 @@ public abstract class UserMapper {
             roleName ->
                 roleRepository
                     .findByName(roleName)
-                    .orElseThrow(() -> new RuntimeException("Role not found: " + roleName)))
+                    .orElseThrow(
+                        () -> new ResourceNotFoundException("Role not found: " + roleName)))
         .collect(Collectors.toSet());
   }
 }
