@@ -8,7 +8,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.ddominguez.events.planner.api.domain.Category;
 import com.ddominguez.events.planner.api.domain.Event;
+import com.ddominguez.events.planner.api.repository.CategoryRepository;
 import com.ddominguez.events.planner.api.repository.EventRepository;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
@@ -30,6 +32,8 @@ class EventControllerTest {
 
   @Autowired private EventRepository eventRepository;
 
+  @Autowired private CategoryRepository categoryRepository;
+
   @Test
   void createReturnsBadRequestWhenDateIsNotIso8601() throws Exception {
     String body =
@@ -42,7 +46,7 @@ class EventControllerTest {
             post(EVENTS_URL)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body)
-                .with(user("admin")))
+                .with(user("admin").roles("ADMIN")))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.status").value(400))
         .andExpect(jsonPath("$.errors.date").value(containsString("ISO-8601")));
@@ -60,7 +64,7 @@ class EventControllerTest {
             post(EVENTS_URL)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body)
-                .with(user("admin")))
+                .with(user("admin").roles("ADMIN")))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.errors.date").value("The event date cannot be in the past"));
   }
@@ -79,7 +83,7 @@ class EventControllerTest {
             put(EVENTS_URL + "/" + saved.getId())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body)
-                .with(user("admin")))
+                .with(user("admin").roles("ADMIN")))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.id").value(saved.getId().intValue()))
         .andExpect(jsonPath("$.name").value("Updated name"))
@@ -101,7 +105,7 @@ class EventControllerTest {
             put(EVENTS_URL + "/" + saved.getId())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body)
-                .with(user("admin")))
+                .with(user("admin").roles("ADMIN")))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.errors.date").value(containsString("ISO-8601")));
   }
@@ -115,7 +119,7 @@ class EventControllerTest {
             put(EVENTS_URL + "/" + saved.getId())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{}")
-                .with(user("admin")))
+                .with(user("admin").roles("ADMIN")))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.message").value("At least one field must be provided"));
   }
@@ -132,23 +136,29 @@ class EventControllerTest {
             put(EVENTS_URL + "/999999")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(body)
-                .with(user("admin")))
+                .with(user("admin").roles("ADMIN")))
         .andExpect(status().isNotFound());
   }
 
   @Test
   void findByIdReturnsBadRequestWhenIdIsNotNumeric() throws Exception {
     mockMvc
-        .perform(get(EVENTS_URL + "/abc"))
+        .perform(get(EVENTS_URL + "/abc").with(user("user").roles("USER")))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.errors.id").value(containsString("Invalid value")));
   }
 
   private Event saveEvent(String name, LocalDate date, String location) {
+    Category category =
+        categoryRepository
+            .findByName("TestCategory")
+            .orElseGet(
+                () -> categoryRepository.save(new Category(null, "TestCategory", "Test category")));
     Event event = new Event();
     event.setName(name);
     event.setDate(date);
     event.setLocation(location);
+    event.setCategory(category);
     return eventRepository.save(event);
   }
 }
